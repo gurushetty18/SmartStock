@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.inventory.product.dto.ProductRequestDTO;
+import com.inventory.product.dto.ProductResponseDTO;
 import com.inventory.product.entity.Product;
 import com.inventory.product.repository.ProductRepository;
 
@@ -17,45 +19,93 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    // Add Product
-    public Product addProduct(Product product) {
+    // Convert Entity to Response DTO
+    private ProductResponseDTO convertToDTO(Product product) {
 
-        if (productRepository.existsBySku(product.getSku())) {
+        ProductResponseDTO dto = new ProductResponseDTO();
+
+        dto.setId(product.getId());
+        dto.setName(product.getName());
+        dto.setSku(product.getSku());
+        dto.setDescription(product.getDescription());
+        dto.setPrice(product.getPrice());
+        dto.setQuantity(product.getQuantity());
+        dto.setCategory(product.getCategory());
+        dto.setActive(product.isActive());
+
+        return dto;
+    }
+
+    // Convert Request DTO to Entity
+    private Product convertToEntity(ProductRequestDTO dto) {
+
+        Product product = new Product();
+
+        product.setName(dto.getName());
+        product.setSku(dto.getSku());
+        product.setDescription(dto.getDescription());
+        product.setPrice(dto.getPrice());
+        product.setQuantity(dto.getQuantity());
+        product.setCategory(dto.getCategory());
+        product.setActive(dto.isActive());
+
+        return product;
+    }
+
+    // Add Product
+    public ProductResponseDTO addProduct(ProductRequestDTO dto) {
+
+        if (productRepository.existsBySku(dto.getSku())) {
             throw new RuntimeException("Product SKU already exists");
         }
 
-        return productRepository.save(product);
+        Product product = convertToEntity(dto);
+
+        return convertToDTO(productRepository.save(product));
     }
 
     // Get All Products
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    public List<ProductResponseDTO> getAllProducts() {
+
+        return productRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 
     // Get Product By ID
-    public Product getProductById(Long id) {
-        return productRepository.findById(id)
+    public ProductResponseDTO getProductById(Long id) {
+
+        Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        return convertToDTO(product);
     }
 
     // Update Product
-    public Product updateProduct(Long id, Product updatedProduct) {
+    public ProductResponseDTO updateProduct(
+            Long id, ProductRequestDTO dto) {
 
-        Product existingProduct = getProductById(id);
+        Product existingProduct = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
 
-        existingProduct.setName(updatedProduct.getName());
-        existingProduct.setSku(updatedProduct.getSku());
-        existingProduct.setDescription(updatedProduct.getDescription());
-        existingProduct.setPrice(updatedProduct.getPrice());
-        existingProduct.setQuantity(updatedProduct.getQuantity());
-        existingProduct.setCategory(updatedProduct.getCategory());
+        existingProduct.setName(dto.getName());
+        existingProduct.setSku(dto.getSku());
+        existingProduct.setDescription(dto.getDescription());
+        existingProduct.setPrice(dto.getPrice());
+        existingProduct.setQuantity(dto.getQuantity());
+        existingProduct.setCategory(dto.getCategory());
+        existingProduct.setActive(dto.isActive());
 
-        return productRepository.save(existingProduct);
+        return convertToDTO(productRepository.save(existingProduct));
     }
 
     // Delete Product
     public void deleteProduct(Long id) {
-        Product product = getProductById(id);
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
         productRepository.delete(product);
     }
 }
