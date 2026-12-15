@@ -5,7 +5,10 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
 
-import com.inventory.product.entity.Product;
+import jakarta.validation.Valid;
+
+import com.inventory.product.dto.ProductRequestDTO;
+import com.inventory.product.dto.ProductResponseDTO;
 import com.inventory.product.service.ProductService;
 
 @RestController
@@ -21,35 +24,42 @@ public class ProductController {
 
     // Add Product
     @PostMapping
-    public Product addProduct(@RequestBody Product product) {
-        return productService.addProduct(product);
+    public ProductResponseDTO addProduct(
+            @Valid @RequestBody ProductRequestDTO dto) {
+
+        return productService.addProduct(dto);
     }
 
     // Get All Products
     @GetMapping
-    public List<Product> getAllProducts() {
+    public List<ProductResponseDTO> getAllProducts() {
+
         return productService.getAllProducts();
     }
 
     // Get Product By ID
     @GetMapping("/{id}")
-    public Product getProductById(@PathVariable Long id) {
+    public ProductResponseDTO getProductById(
+            @PathVariable Long id) {
+
         return productService.getProductById(id);
     }
 
     // Update Product
     @PutMapping("/{id}")
-    public Product updateProduct(
+    public ProductResponseDTO updateProduct(
             @PathVariable Long id,
-            @RequestBody Product product) {
+            @Valid @RequestBody ProductRequestDTO dto) {
 
-        return productService.updateProduct(id, product);
+        return productService.updateProduct(id, dto);
     }
 
     // Delete Product
     @DeleteMapping("/{id}")
     public String deleteProduct(@PathVariable Long id) {
+
         productService.deleteProduct(id);
+
         return "Product deleted successfully";
     }
 }

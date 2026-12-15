@@ -3,15 +3,35 @@ package com.inventory.product.dto;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.*;
+
 public class ProductRequestDTO {
 
+    @NotBlank(message = "Product name is required")
+    @Size(min = 3, max = 100,
+          message = "Product name must be between 3 and 100 characters")
     private String name;
+
+    @NotBlank(message = "SKU is required")
+    @Size(max = 50, message = "SKU cannot exceed 50 characters")
     private String sku;
+
+    @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
+
+    @NotNull(message = "Product price is required")
+    @DecimalMin(value = "0.01",
+                message = "Price must be greater than zero")
     private BigDecimal price;
+
+    @NotNull(message = "Product quantity is required")
+    @Min(value = 0, message = "Quantity cannot be negative")
     private Integer quantity;
+
+    @NotBlank(message = "Product category is required")
     private String category;
-    private boolean active;
+
+    private boolean active = true;
 
     public ProductRequestDTO() {
     }
