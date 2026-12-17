@@ -1,15 +1,19 @@
 
 package com.inventory.product.controller;
 
+import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.inventory.product.dto.ProductRequestDTO;
 import com.inventory.product.dto.ProductResponseDTO;
 import com.inventory.product.service.ProductService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/products")
@@ -22,44 +26,61 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // Add Product
+    // Create product
     @PostMapping
-    public ProductResponseDTO addProduct(
+    public ResponseEntity<ProductResponseDTO> addProduct(
             @Valid @RequestBody ProductRequestDTO dto) {
 
-        return productService.addProduct(dto);
+        ProductResponseDTO savedProduct = productService.addProduct(dto);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(savedProduct.getId())
+                .toUri();
+
+        return ResponseEntity.created(location).body(savedProduct);
     }
 
-    // Get All Products
+    // Get all products
     @GetMapping
-    public List<ProductResponseDTO> getAllProducts() {
+    public ResponseEntity<List<ProductResponseDTO>> getAllProducts() {
 
-        return productService.getAllProducts();
+        List<ProductResponseDTO> products =
+                productService.getAllProducts();
+
+        return ResponseEntity.ok(products);
     }
 
-    // Get Product By ID
+    // Get product by ID
     @GetMapping("/{id}")
-    public ProductResponseDTO getProductById(
+    public ResponseEntity<ProductResponseDTO> getProductById(
             @PathVariable Long id) {
 
-        return productService.getProductById(id);
+        ProductResponseDTO product =
+                productService.getProductById(id);
+
+        return ResponseEntity.ok(product);
     }
 
-    // Update Product
+    // Update product
     @PutMapping("/{id}")
-    public ProductResponseDTO updateProduct(
+    public ResponseEntity<ProductResponseDTO> updateProduct(
             @PathVariable Long id,
             @Valid @RequestBody ProductRequestDTO dto) {
 
-        return productService.updateProduct(id, dto);
+        ProductResponseDTO updatedProduct =
+                productService.updateProduct(id, dto);
+
+        return ResponseEntity.ok(updatedProduct);
     }
 
-    // Delete Product
+    // Delete product
     @DeleteMapping("/{id}")
-    public String deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
 
         productService.deleteProduct(id);
 
-        return "Product deleted successfully";
+        return ResponseEntity.noContent().build();
     }
 }

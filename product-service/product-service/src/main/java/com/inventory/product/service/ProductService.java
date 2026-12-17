@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.inventory.product.dto.ProductRequestDTO;
 import com.inventory.product.dto.ProductResponseDTO;
 import com.inventory.product.entity.Product;
+import com.inventory.product.exception.DuplicateSkuException;
+import com.inventory.product.exception.ProductNotFoundException;
 import com.inventory.product.repository.ProductRepository;
 
 @Service
@@ -55,9 +57,11 @@ public class ProductService {
     // Add Product
     public ProductResponseDTO addProduct(ProductRequestDTO dto) {
 
-        if (productRepository.existsBySku(dto.getSku())) {
-            throw new RuntimeException("Product SKU already exists");
-        }
+    	if (productRepository.existsBySku(dto.getSku())) {
+    	    throw new DuplicateSkuException(
+    	        "Product SKU already exists: " + dto.getSku()
+    	    );
+    	}
 
         Product product = convertToEntity(dto);
 
@@ -74,13 +78,19 @@ public class ProductService {
     }
 
     // Get Product By ID
-    public ProductResponseDTO getProductById(Long id) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+public ProductResponseDTO getProductById(Long id) {
 
-        return convertToDTO(product);
-    }
+    Product product = productRepository.findById(id)
+            .orElseThrow(() ->
+                    new ProductNotFoundException(
+                            "Product not found with ID: " + id
+                    )
+            );
+
+    return convertToDTO(product);
+}
+
 
     // Update Product
     public ProductResponseDTO updateProduct(
@@ -104,7 +114,11 @@ public class ProductService {
     public void deleteProduct(Long id) {
 
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() ->
+                        new ProductNotFoundException(
+                                "Product not found with ID: " + id
+                        )
+                );
 
         productRepository.delete(product);
     }
