@@ -19,6 +19,8 @@ import com.inventory.product.entity.Product;
 import com.inventory.product.exception.DuplicateSkuException;
 import com.inventory.product.exception.ProductNotFoundException;
 import com.inventory.product.repository.ProductRepository;
+import java.util.Arrays;
+import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
@@ -99,4 +101,46 @@ class ProductServiceTest {
                 () -> productService.getProductById(99L)
         );
     }
+    
+
+@Test
+void getAllProducts_ShouldReturnProductList() {
+
+    // Arrange: Create two sample products
+    Product product1 = new Product();
+    product1.setId(1L);
+    product1.setName("Laptop");
+    product1.setSku("LAP101");
+    product1.setPrice(new BigDecimal("50000"));
+    product1.setQuantity(10);
+    product1.setCategory("Electronics");
+    product1.setActive(true);
+
+    Product product2 = new Product();
+    product2.setId(2L);
+    product2.setName("Mobile");
+    product2.setSku("MOB101");
+    product2.setPrice(new BigDecimal("20000"));
+    product2.setQuantity(20);
+    product2.setCategory("Electronics");
+    product2.setActive(true);
+
+    // Mock repository response
+    when(productRepository.findAll())
+            .thenReturn(Arrays.asList(product1, product2));
+
+    // Act: Call the service method
+    List<ProductResponseDTO> response =
+            productService.getAllProducts();
+
+    // Assert: Verify the result
+    assertNotNull(response);
+    assertEquals(2, response.size());
+
+    assertEquals("Laptop", response.get(0).getName());
+    assertEquals("Mobile", response.get(1).getName());
+
+    verify(productRepository, times(1)).findAll();
+}
+
 }
