@@ -94,22 +94,34 @@ public ProductResponseDTO getProductById(Long id) {
 
 
     // Update Product
-    public ProductResponseDTO updateProduct(
-            Long id, ProductRequestDTO dto) {
 
-        Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+public ProductResponseDTO updateProduct(
+        Long id, ProductRequestDTO dto) {
 
-        existingProduct.setName(dto.getName());
-        existingProduct.setSku(dto.getSku());
-        existingProduct.setDescription(dto.getDescription());
-        existingProduct.setPrice(dto.getPrice());
-        existingProduct.setQuantity(dto.getQuantity());
-        existingProduct.setCategory(dto.getCategory());
-        existingProduct.setActive(dto.isActive());
+    // Check whether the product exists
+    Product existingProduct = productRepository.findById(id)
+            .orElseThrow(() -> new ProductNotFoundException(
+                    "Product not found with ID: " + id));
 
-        return convertToDTO(productRepository.save(existingProduct));
+    // Check whether another product already uses this SKU
+    if (productRepository.existsBySkuAndIdNot(dto.getSku(), id)) {
+        throw new DuplicateSkuException(
+                "Product SKU already exists: " + dto.getSku());
     }
+
+    // Update product details
+    existingProduct.setName(dto.getName());
+    existingProduct.setSku(dto.getSku());
+    existingProduct.setDescription(dto.getDescription());
+    existingProduct.setPrice(dto.getPrice());
+    existingProduct.setQuantity(dto.getQuantity());
+    existingProduct.setCategory(dto.getCategory());
+    existingProduct.setActive(dto.isActive());
+
+    // Save and return updated product
+    return convertToDTO(productRepository.save(existingProduct));
+}
+
 
     // Delete Product
     public void deleteProduct(Long id) {
