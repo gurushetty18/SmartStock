@@ -143,4 +143,40 @@ void getAllProducts_ShouldReturnProductList() {
     verify(productRepository, times(1)).findAll();
 }
 
+
+
+@Test
+void getProductById_ShouldReturnProduct_WhenProductExists() {
+
+    // Arrange
+    Product product = new Product();
+
+    product.setId(1L);
+    product.setName("Laptop");
+    product.setSku("LAP101");
+    product.setDescription("Dell Laptop");
+    product.setPrice(new BigDecimal("50000"));
+    product.setQuantity(10);
+    product.setCategory("Electronics");
+    product.setActive(true);
+
+    // Mock repository response
+    when(productRepository.findById(1L))
+            .thenReturn(Optional.of(product));
+
+    // Act
+    ProductResponseDTO response =
+            productService.getProductById(1L);
+
+    // Assert
+    assertNotNull(response);
+    assertEquals(1L, response.getId());
+    assertEquals("Laptop", response.getName());
+    assertEquals("LAP101", response.getSku());
+    assertEquals(new BigDecimal("50000"), response.getPrice());
+    assertEquals(10, response.getQuantity());
+
+    verify(productRepository, times(1)).findById(1L);
+}
+
 }
