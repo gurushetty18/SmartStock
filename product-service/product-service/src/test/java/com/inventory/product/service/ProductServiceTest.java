@@ -179,4 +179,54 @@ void getProductById_ShouldReturnProduct_WhenProductExists() {
     verify(productRepository, times(1)).findById(1L);
 }
 
+
+@Test
+void updateProduct_ShouldUpdateProduct_WhenProductExists() {
+
+    // Arrange: Existing product
+    Product existingProduct = new Product();
+    existingProduct.setId(1L);
+    existingProduct.setName("Laptop");
+    existingProduct.setSku("LAP101");
+    existingProduct.setDescription("Old Laptop");
+    existingProduct.setPrice(new BigDecimal("50000"));
+    existingProduct.setQuantity(10);
+    existingProduct.setCategory("Electronics");
+    existingProduct.setActive(true);
+
+    // New product details
+    ProductRequestDTO dto = createProductRequest();
+    dto.setName("Dell Laptop");
+    dto.setSku("LAP101");
+    dto.setDescription("Updated Dell Laptop");
+    dto.setPrice(new BigDecimal("55000"));
+    dto.setQuantity(15);
+
+    // Mock repository
+    when(productRepository.findById(1L))
+            .thenReturn(Optional.of(existingProduct));
+
+    when(productRepository.existsBySkuAndIdNot("LAP101", 1L))
+            .thenReturn(false);
+
+    when(productRepository.save(any(Product.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+    // Act
+    ProductResponseDTO response =
+            productService.updateProduct(1L, dto);
+
+    // Assert
+    assertNotNull(response);
+    assertEquals(1L, response.getId());
+    assertEquals("Dell Laptop", response.getName());
+    assertEquals("LAP101", response.getSku());
+    assertEquals(new BigDecimal("55000"), response.getPrice());
+    assertEquals(15, response.getQuantity());
+    assertEquals("Updated Dell Laptop", response.getDescription());
+
+    verify(productRepository, times(1)).findById(1L);
+    verify(productRepository, times(1)).save(any(Product.class));
+}
+
 }
