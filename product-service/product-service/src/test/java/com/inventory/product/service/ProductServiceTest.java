@@ -284,4 +284,30 @@ void updateProduct_ShouldThrowException_WhenProductDoesNotExist() {
     verify(productRepository, never()).save(any(Product.class));
 }
 
+
+@Test
+void deleteProduct_ShouldDeleteProduct_WhenProductExists() {
+
+    // Arrange
+    Product product = new Product();
+    product.setId(1L);
+    product.setName("Laptop");
+    product.setSku("LAP101");
+    product.setPrice(new BigDecimal("50000"));
+    product.setQuantity(10);
+    product.setCategory("Electronics");
+
+    // Mock repository response
+    when(productRepository.findById(1L))
+            .thenReturn(Optional.of(product));
+
+    // Act
+    productService.deleteProduct(1L);
+
+    // Assert
+    verify(productRepository, times(1)).findById(1L);
+    verify(productRepository, times(1)).delete(product);
+}
+
+
 }
