@@ -263,4 +263,25 @@ void updateProduct_ShouldThrowException_WhenSkuAlreadyExists() {
     verify(productRepository, never()).save(any(Product.class));
 }
 
+
+@Test
+void updateProduct_ShouldThrowException_WhenProductDoesNotExist() {
+
+    // Arrange
+    ProductRequestDTO dto = createProductRequest();
+
+    // Mock repository: Product ID 99 does not exist
+    when(productRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+    // Act & Assert
+    assertThrows(
+            ProductNotFoundException.class,
+            () -> productService.updateProduct(99L, dto)
+    );
+
+    // Verify that save was never called
+    verify(productRepository, never()).save(any(Product.class));
+}
+
 }
