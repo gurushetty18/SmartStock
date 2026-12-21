@@ -229,4 +229,38 @@ void updateProduct_ShouldUpdateProduct_WhenProductExists() {
     verify(productRepository, times(1)).save(any(Product.class));
 }
 
+
+@Test
+void updateProduct_ShouldThrowException_WhenSkuAlreadyExists() {
+
+    // Arrange: Existing product
+    Product existingProduct = new Product();
+    existingProduct.setId(1L);
+    existingProduct.setName("Laptop");
+    existingProduct.setSku("LAP101");
+    existingProduct.setPrice(new BigDecimal("50000"));
+    existingProduct.setQuantity(10);
+    existingProduct.setCategory("Electronics");
+
+    // New update request with another product's SKU
+    ProductRequestDTO dto = createProductRequest();
+    dto.setSku("MOB101");
+
+    // Mock repository responses
+    when(productRepository.findById(1L))
+            .thenReturn(Optional.of(existingProduct));
+
+    when(productRepository.existsBySkuAndIdNot("MOB101", 1L))
+            .thenReturn(true);
+
+    // Act & Assert
+    assertThrows(
+            DuplicateSkuException.class,
+            () -> productService.updateProduct(1L, dto)
+    );
+
+    // Verify that product was not saved
+    verify(productRepository, never()).save(any(Product.class));
+}
+
 }
