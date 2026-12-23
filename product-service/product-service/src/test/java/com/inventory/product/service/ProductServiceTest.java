@@ -310,4 +310,23 @@ void deleteProduct_ShouldDeleteProduct_WhenProductExists() {
 }
 
 
+@Test
+void deleteProduct_ShouldThrowException_WhenProductDoesNotExist() {
+
+    // Arrange
+    when(productRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+    // Act & Assert
+    assertThrows(
+            ProductNotFoundException.class,
+            () -> productService.deleteProduct(99L)
+    );
+
+    // Verify delete was never called
+    verify(productRepository, never())
+            .delete(any(Product.class));
+}
+
+
 }
