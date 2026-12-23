@@ -57,4 +57,34 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Laptop"))
                 .andExpect(jsonPath("$[1].name").value("Mobile"));
     }
+    
+
+@Test
+void getProductById_ShouldReturnProduct_WhenProductExists() throws Exception {
+
+    // Arrange
+    ProductResponseDTO product = new ProductResponseDTO();
+
+    product.setId(1L);
+    product.setName("Laptop");
+    product.setSku("LAP101");
+    product.setDescription("Dell Laptop");
+    product.setPrice(new BigDecimal("50000"));
+    product.setQuantity(10);
+    product.setCategory("Electronics");
+    product.setActive(true);
+
+    when(productService.getProductById(1L))
+            .thenReturn(product);
+
+    // Act & Assert
+    mockMvc.perform(get("/api/products/1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.name").value("Laptop"))
+            .andExpect(jsonPath("$.sku").value("LAP101"))
+            .andExpect(jsonPath("$.price").value(50000))
+            .andExpect(jsonPath("$.quantity").value(10));
+}
+
 }
